@@ -21,6 +21,10 @@ yarn preview
 
 `yarn dev` first validates and syncs `data/output/graph.json` into Vite's public assets, then starts the development server. `yarn build` verifies graph parity, syncs the graph, type-checks the application, and creates the static production bundle. Always open the exact URL printed by Vite; another SPA dev server may return its `index.html` for `/data/graph.json`.
 
+## GitHub Pages
+
+Pushes to `main` and manual runs of the **Deploy to GitHub Pages** workflow build and publish `dist/` to [https://hoshino-yumetsuki.github.io/backroomsmap/](https://hoshino-yumetsuki.github.io/backroomsmap/). In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The workflow injects the Pages base path automatically and requires no SSH key, personal access token, or deployment branch.
+
 ## Data and route commands
 
 ```sh
