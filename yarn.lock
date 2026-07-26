@@ -3414,6 +3414,7 @@ __metadata:
     "@vue/test-utils": "npm:^2.4.6"
     cheerio: "npm:1.1.2"
     graphology: "npm:^0.26.0"
+    graphology-types: "npm:^0.24.8"
     happy-dom: "npm:^18.0.1"
     nuxt: "npm:^4.5.0"
     oxfmt: "npm:^0.60.0"
@@ -5012,6 +5013,13 @@ __metadata:
   version: 4.2.11
   resolution: "graceful-fs@npm:4.2.11"
   checksum: 10c0/386d011a553e02bc594ac2ca0bd6d9e4c22d7fa8cfbfc448a6d148c59ea881b092db9dbe3547ae4b88e55f1b01f7c4a2ecc53b310c042793e63aa44cf6c257f2
+  languageName: node
+  linkType: hard
+
+"graphology-types@npm:^0.24.8":
+  version: 0.24.8
+  resolution: "graphology-types@npm:0.24.8"
+  checksum: 10c0/2c829a739ed2554934489b994140130007ae5b2281cb818f90371cae5cbeb27d574b552597af462d22694044abfeddfe179c2b94c736c8cfb2a7a35e43a8f894
   languageName: node
   linkType: hard
 

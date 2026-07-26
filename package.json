@@ -28,6 +28,7 @@
     "@fontsource-variable/azeret-mono": "^5.2.6",
     "cheerio": "1.1.2",
     "graphology": "^0.26.0",
+    "graphology-types": "^0.24.8",
     "nuxt": "^4.5.0",
     "sigma": "^3.0.2",
     "vue": "^3.5.40",
