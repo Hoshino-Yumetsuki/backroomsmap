@@ -1,0 +1,19 @@
+:root {
+  --void: #070b0c;
+  --surface: #0b1112;
+  --surface-raised: #101819;
+  --surface-paper: #171c1b;
+  --line: #283536;
+  --line-bright: #455657;
+  --ink: #d9d3bf;
+  --ink-dim: #8f9994;
+  --ink-faint: #606b68;
+  --signal: #d7bd6c;
+  --signal-bright: #f0d88c;
+  --safe: #0ca30c;
+  --caution: #fab219;
+  --danger: #d03b3b;
+  --unknown: #788689;
+  --font-mono: 'Azeret Mono Variable', 'Noto Sans Mono CJK SC', 'Microsoft YaHei', monospace;
+  --hairline: 1px solid var(--line);
+}

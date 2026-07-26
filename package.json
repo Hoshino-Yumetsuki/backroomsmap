@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
-    "build": "yarn build:data && yarn sync:data && nuxt build",
+    "build": "yarn data:build && yarn data:sync && nuxt build",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
@@ -13,6 +13,7 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test": "vitest run",
+    "test:watch": "vitest",
     "check": "yarn lint && yarn format:check && yarn typecheck && yarn test",
     "crawl": "tsx src/pipeline/cli.ts crawl",
     "data:build": "tsx src/pipeline/cli.ts build",
@@ -24,13 +25,20 @@
     "path": "tsx src/pipeline/cli.ts path"
   },
   "dependencies": {
+    "@fontsource-variable/azeret-mono": "^5.2.6",
     "cheerio": "1.1.2",
+    "graphology": "^0.26.0",
     "nuxt": "^4.5.0",
+    "sigma": "^3.0.2",
     "vue": "^3.5.40",
     "zod": "4.3.6"
   },
   "devDependencies": {
+    "@nuxt/test-utils": "^3.19.2",
     "@types/node": "^26.1.1",
+    "@vitejs/plugin-vue": "^6.0.8",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^18.0.1",
     "oxfmt": "^0.60.0",
     "oxlint": "^1.75.0",
     "oxlint-tsgolint": "^7.0.2001",
