@@ -43,6 +43,7 @@ async function main(): Promise<void> {
     await syncData();
   } else if (command === "sync") await syncData();
   else if (command === "parity") {
+    console.log(JSON.stringify(await buildData(has("--crawled-only")), null, 2));
     const report = await compareGraphFiles(
       path.join(config.root, "tests/baseline/graph.json"),
       path.join(config.outputDir, "graph.json"),

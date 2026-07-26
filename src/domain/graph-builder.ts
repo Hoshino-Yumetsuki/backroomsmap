@@ -6,6 +6,21 @@ function nodeType(id: string): GraphNode["type"] {
   return "other";
 }
 
+export function computeGraphStats(
+  nodeIds: string[],
+  edges: readonly EdgeData[],
+): GraphStats {
+  const bidirectionalCount = edges.filter((edge) => edge.edge_type === "bidirectional").length;
+  return {
+    node_count: nodeIds.length,
+    edge_count: edges.length,
+    strongly_connected_components: countStronglyConnectedComponents(nodeIds, edges),
+    bidirectional_edges_count: bidirectionalCount,
+    bidirectional_edges_ratio: edges.length === 0 ? 0 : bidirectionalCount / edges.length,
+    one_way_edges_count: edges.length - bidirectionalCount,
+  };
+}
+
 export function buildGraph(
   levels: readonly LevelParsedData[],
   options: { crawled_only?: boolean } = {},
@@ -100,16 +115,7 @@ export function buildGraph(
     });
   }
 
-  const stronglyConnectedComponents = countStronglyConnectedComponents(Object.keys(nodes), edges);
-  const bidirectionalCount = edges.filter((edge) => edge.edge_type === "bidirectional").length;
-  const stats: GraphStats = {
-    node_count: Object.keys(nodes).length,
-    edge_count: edges.length,
-    strongly_connected_components: stronglyConnectedComponents,
-    bidirectional_edges_count: bidirectionalCount,
-    bidirectional_edges_ratio: edges.length === 0 ? 0 : bidirectionalCount / edges.length,
-    one_way_edges_count: edges.length - bidirectionalCount,
-  };
+  const stats = computeGraphStats(Object.keys(nodes), edges);
 
   return { nodes, edges, stats };
 }
