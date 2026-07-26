@@ -1,0 +1,20 @@
+{
+  "edge_types": {
+    "bidirectional": 1468,
+    "entrance_only": 3040,
+    "exit_only": 3595
+  },
+  "edges_sha256": "5dbfaf24fae42a561168862c2be481a11bbe488571827363e1840a49c9cecc8b",
+  "external_nodes": 286,
+  "graph_sha256": "39ee89b0e6a7342c0de4f815617a4b5d1464e4e98003ac8bf364a6de4131a9aa",
+  "nodes_sha256": "cc3d427618c189b807dc6510c292f02e1ea264b06c53427364992f8bb7311d3f",
+  "stats": {
+    "bidirectional_edges_count": 1468.0,
+    "bidirectional_edges_ratio": 0.18116746883870172,
+    "edge_count": 8103.0,
+    "node_count": 2544.0,
+    "one_way_edges_count": 6635.0,
+    "strongly_connected_components": 1059.0
+  },
+  "text_only_edges": 148
+}

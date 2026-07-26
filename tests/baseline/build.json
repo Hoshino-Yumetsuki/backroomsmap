@@ -1,0 +1,11 @@
+{
+  "command": ".venv/Scripts/python.exe tests/baseline/generate.py",
+  "error_count": 0,
+  "errors": [],
+  "networkx": "3.6.1",
+  "parsed_file_count": 2258,
+  "pydantic": "2.13.4",
+  "python": "3.13.12",
+  "raw_corpus_sha256": "2ca7a051b3bab7d8a49225be139072292007e3f709c8e713e0820572f0de9e5b",
+  "raw_file_count": 2258
+}

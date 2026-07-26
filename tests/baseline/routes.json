@@ -1,0 +1,177 @@
+[
+  {
+    "safest_path": [
+      "level-0",
+      "level-1"
+    ],
+    "safest_weight": 3.0,
+    "shortest_hops": 1,
+    "shortest_path_count": 1,
+    "shortest_paths": [
+      [
+        "level-0",
+        "level-1"
+      ]
+    ],
+    "source": "level-0",
+    "target": "level-1"
+  },
+  {
+    "safest_path": [
+      "level-0",
+      "level-c-67",
+      "level-11"
+    ],
+    "safest_weight": 5.5,
+    "shortest_hops": 2,
+    "shortest_path_count": 4,
+    "shortest_paths": [
+      [
+        "level-0",
+        "level-44",
+        "level-11"
+      ],
+      [
+        "level-0",
+        "level-c-67",
+        "level-11"
+      ],
+      [
+        "level-0",
+        "level-c-775",
+        "level-11"
+      ],
+      [
+        "level-0",
+        "level-c-921",
+        "level-11"
+      ]
+    ],
+    "source": "level-0",
+    "target": "level-11"
+  },
+  {
+    "safest_path": [
+      "level-1",
+      "level-c-1630",
+      "level-0"
+    ],
+    "safest_weight": 4.5,
+    "shortest_hops": 2,
+    "shortest_path_count": 10,
+    "shortest_paths": [
+      [
+        "level-1",
+        "level-c-1302",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-141",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-1630",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-23",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-339",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-360",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-73",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-921",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-945",
+        "level-0"
+      ],
+      [
+        "level-1",
+        "level-c-963",
+        "level-0"
+      ]
+    ],
+    "source": "level-1",
+    "target": "level-0"
+  },
+  {
+    "safest_path": [
+      "level-0",
+      "level-1",
+      "level-c-23",
+      "the-hub"
+    ],
+    "safest_weight": 10.0,
+    "shortest_hops": 3,
+    "shortest_path_count": 4,
+    "shortest_paths": [
+      [
+        "level-0",
+        "level-1",
+        "level-2",
+        "the-hub"
+      ],
+      [
+        "level-0",
+        "level-1",
+        "level-c-23",
+        "the-hub"
+      ],
+      [
+        "level-0",
+        "level-1-9-c",
+        "level-2",
+        "the-hub"
+      ],
+      [
+        "level-0",
+        "level-287",
+        "level-2",
+        "the-hub"
+      ]
+    ],
+    "source": "level-0",
+    "target": "the-hub"
+  },
+  {
+    "safest_path": [
+      "level-100",
+      "level-0",
+      "level-c-290",
+      "level-200"
+    ],
+    "safest_weight": 7.5,
+    "shortest_hops": 3,
+    "shortest_path_count": 1,
+    "shortest_paths": [
+      [
+        "level-100",
+        "level-0",
+        "level-c-290",
+        "level-200"
+      ]
+    ],
+    "source": "level-100",
+    "target": "level-200"
+  }
+]
