@@ -3,3 +3,13 @@ failed_urls.txt
 .omc
 .venv
 __pycache__
+
+# Nuxt / Node
+.nuxt
+.output
+node_modules
+.yarn/install-state.gz
+coverage
+.env
+.env.*
+!.env.example
