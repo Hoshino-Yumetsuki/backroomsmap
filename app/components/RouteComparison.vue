@@ -17,14 +17,12 @@ const routeLabel = (route: ComparedRoute, index: number) => `${route.mode === 'f
       <p>{{ routes.length }} 条非循环路径</p>
     </header>
 
-    <div class="route-tabs" role="tablist" aria-label="候选路线">
+    <div class="route-tabs" aria-label="候选路线">
       <button
         v-for="(route, index) in routes"
-        :id="`route-tab-${index}`"
         :key="route.nodes.join('|')"
-        role="tab"
-        :aria-selected="activeIndex === index"
-        :aria-controls="`route-panel-${index}`"
+        type="button"
+        :aria-pressed="activeIndex === index"
         @click="emit('select', index)"
       >
         <span>{{ routeLabel(route, index) }}</span>
@@ -32,7 +30,7 @@ const routeLabel = (route: ComparedRoute, index: number) => `${route.mode === 'f
       </button>
     </div>
 
-    <div v-if="active" :id="`route-panel-${activeIndex}`" class="route-sheet" role="tabpanel" :aria-labelledby="`route-tab-${activeIndex}`">
+    <div v-if="active" class="route-sheet">
       <dl class="route-metrics">
         <div><dt>总风险</dt><dd>{{ active.total_cost.toFixed(1) }}</dd></div>
         <div><dt>最高难度</dt><dd>{{ active.worst_survival_difficulty || '未知' }}</dd></div>

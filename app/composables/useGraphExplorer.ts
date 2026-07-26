@@ -1,3 +1,4 @@
+import { computed, onMounted, reactive, ref, shallowRef } from 'vue'
 import { createGraphIndex } from '../../src/domain/graph-index'
 import { searchNodes } from '../../src/domain/node-search'
 import { planRoutes } from '../../src/domain/path-planner'
@@ -92,6 +93,13 @@ export const useGraphExplorer = () => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const payload = await response.json() as GraphData
       if (!payload?.nodes || !Array.isArray(payload.edges)) throw new Error('图谱契约无效')
+      // Graph builder guarantees one directed edge per source/target pair; route highlights rely on it.
+      const directedPairs = new Set<string>()
+      for (const edge of payload.edges) {
+        const key = `${edge.source}→${edge.target}`
+        if (directedPairs.has(key)) throw new Error(`图谱包含重复有向连接：${key}`)
+        directedPairs.add(key)
+      }
       graph.value = payload
       graphIndex.value = createGraphIndex(payload)
       mapStatus.value = `档案就绪：${Object.keys(payload.nodes).length.toLocaleString()} 个层级，${payload.edges.length.toLocaleString()} 条连接。`

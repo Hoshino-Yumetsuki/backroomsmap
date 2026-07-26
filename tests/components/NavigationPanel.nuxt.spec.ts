@@ -25,8 +25,10 @@ describe('NavigationPanel', () => {
       },
     })
     await wrapper.get('#source-search').trigger('focus')
-    expect(wrapper.get('#source-results').attributes('role')).toBe('listbox')
-    await wrapper.get('#source-results button').trigger('click')
+    expect(wrapper.get('#source-results').attributes('aria-label')).toBe('起点搜索结果')
+    await wrapper.get('#source-search').trigger('keydown', { key: 'ArrowDown' })
+    expect(wrapper.get('#source-results button').classes()).toContain('active')
+    await wrapper.get('#source-search').trigger('keydown', { key: 'Enter' })
     expect(wrapper.emitted('endpoint')?.[0]).toEqual(['source', 'level-0'])
   })
 

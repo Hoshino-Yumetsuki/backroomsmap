@@ -23,12 +23,34 @@ const emit = defineEmits<{
 }>()
 
 const openField = ref<'source' | 'target' | null>(null)
+const activeIndex = ref(-1)
 const sourceMatches = computed(() => props.search(props.sourceQuery))
 const targetMatches = computed(() => props.search(props.targetQuery))
+
+function matches(kind: 'source' | 'target') {
+  return kind === 'source' ? sourceMatches.value : targetMatches.value
+}
+function open(kind: 'source' | 'target') {
+  openField.value = kind
+  activeIndex.value = -1
+}
+function onSearchKeydown(kind: 'source' | 'target', event: KeyboardEvent) {
+  const candidates = matches(kind)
+  if (event.key === 'Escape') { openField.value = null; activeIndex.value = -1; return }
+  if (!candidates.length) return
+  if (event.key === 'ArrowDown') {
+    event.preventDefault(); openField.value = kind; activeIndex.value = (activeIndex.value + 1) % candidates.length
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault(); openField.value = kind; activeIndex.value = activeIndex.value <= 0 ? candidates.length - 1 : activeIndex.value - 1
+  } else if (event.key === 'Enter' && openField.value === kind && activeIndex.value >= 0) {
+    event.preventDefault(); choose(kind, candidates[activeIndex.value]!.id)
+  }
+}
 
 function choose(kind: 'source' | 'target', id: string) {
   emit('endpoint', kind, id)
   openField.value = null
+  activeIndex.value = -1
 }
 </script>
 
@@ -51,13 +73,13 @@ function choose(kind: 'source' | 'target', id: string) {
           placeholder="层级编号或档案标题"
           aria-controls="source-results"
           :aria-expanded="openField === 'source'"
-          @focus="openField = 'source'"
-          @input="emit('update:source-query', ($event.target as HTMLInputElement).value); openField = 'source'"
-          @keydown.escape="openField = null"
+          @focus="open('source')"
+          @input="emit('update:source-query', ($event.target as HTMLInputElement).value); open('source')"
+          @keydown="onSearchKeydown('source', $event)"
         >
-        <ul v-if="openField === 'source' && sourceMatches.length" id="source-results" class="search-results" role="listbox">
-          <li v-for="candidate in sourceMatches" :key="candidate.id">
-            <button type="button" role="option" @click="choose('source', candidate.id)">
+        <ul v-if="openField === 'source' && sourceMatches.length" id="source-results" class="search-results" aria-label="起点搜索结果">
+          <li v-for="(candidate, index) in sourceMatches" :key="candidate.id">
+            <button type="button" :class="{ active: activeIndex === index }" @mouseenter="activeIndex = index" @click="choose('source', candidate.id)">
               <span>{{ candidate.title }}</span><code>{{ candidate.id }}</code>
             </button>
           </li>
@@ -78,13 +100,13 @@ function choose(kind: 'source' | 'target', id: string) {
           placeholder="层级编号或档案标题"
           aria-controls="target-results"
           :aria-expanded="openField === 'target'"
-          @focus="openField = 'target'"
-          @input="emit('update:target-query', ($event.target as HTMLInputElement).value); openField = 'target'"
-          @keydown.escape="openField = null"
+          @focus="open('target')"
+          @input="emit('update:target-query', ($event.target as HTMLInputElement).value); open('target')"
+          @keydown="onSearchKeydown('target', $event)"
         >
-        <ul v-if="openField === 'target' && targetMatches.length" id="target-results" class="search-results" role="listbox">
-          <li v-for="candidate in targetMatches" :key="candidate.id">
-            <button type="button" role="option" @click="choose('target', candidate.id)">
+        <ul v-if="openField === 'target' && targetMatches.length" id="target-results" class="search-results" aria-label="目标搜索结果">
+          <li v-for="(candidate, index) in targetMatches" :key="candidate.id">
+            <button type="button" :class="{ active: activeIndex === index }" @mouseenter="activeIndex = index" @click="choose('target', candidate.id)">
               <span>{{ candidate.title }}</span><code>{{ candidate.id }}</code>
             </button>
           </li>
