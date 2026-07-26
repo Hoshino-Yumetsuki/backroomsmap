@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
-    "build": "nuxt build",
+    "build": "yarn build:data && yarn sync:data && nuxt build",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
@@ -15,9 +15,12 @@
     "test": "vitest run",
     "check": "yarn lint && yarn format:check && yarn typecheck && yarn test",
     "crawl": "tsx src/pipeline/cli.ts crawl",
-    "build:data": "tsx src/pipeline/cli.ts build",
-    "run:pipeline": "tsx src/pipeline/cli.ts run",
-    "sync:data": "tsx src/pipeline/cli.ts sync",
+    "data:build": "tsx src/pipeline/cli.ts build",
+    "data:run": "tsx src/pipeline/cli.ts run",
+    "data:sync": "tsx src/pipeline/cli.ts sync",
+    "build:data": "yarn data:build",
+    "run:pipeline": "yarn data:run",
+    "sync:data": "yarn data:sync",
     "path": "tsx src/pipeline/cli.ts path"
   },
   "dependencies": {
