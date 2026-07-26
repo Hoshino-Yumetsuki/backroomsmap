@@ -23,7 +23,8 @@ describe("Vue app shell", () => {
     const wrapper = mount(App);
     await flushPromises();
 
-    expect(wrapper.get("h1").text()).toContain("BACKROOMS STAR CHART");
+    expect(wrapper.get("h1").text()).toContain("BACKROOMS MAP");
+    expect(wrapper.text()).toContain("切行路径来自社区档案，不保证 100% 准确");
     expect(wrapper.find(".star-chart-stub").exists()).toBe(true);
     expect(wrapper.text()).toContain("LOCAL / READY");
   });

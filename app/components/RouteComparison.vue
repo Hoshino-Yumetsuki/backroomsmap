@@ -20,7 +20,7 @@ const routeLabel = (route: ComparedRoute, index: number) =>
     <header class="section-heading">
       <div>
         <p class="eyebrow">ROUTE COMPARISON / 02</p>
-        <h2 id="route-heading">候选航路</h2>
+        <h2 id="route-heading">候选切行路径</h2>
       </div>
       <p>{{ routes.length }} 条非循环路径</p>
     </header>

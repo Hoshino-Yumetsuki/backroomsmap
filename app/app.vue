@@ -18,8 +18,8 @@ const mapError = ref("");
       <div class="brand-lockup">
         <span class="brand-mark" aria-hidden="true"><i /><i /><i /></span>
         <div>
-          <p>异境交通档案局 / UNAUTHORIZED COPY</p>
-          <h1>BACKROOMS <span>STAR CHART</span></h1>
+          <p>后室地图 / COMMUNITY FAN WORK</p>
+          <h1>BACKROOMS <span>MAP</span></h1>
         </div>
       </div>
       <div class="archive-meta">
@@ -39,7 +39,7 @@ const mapError = ref("");
         :aria-expanded="mobilePanel === 'navigation'"
         @click="mobilePanel = mobilePanel === 'navigation' ? null : 'navigation'"
       >
-        航路检索
+        切行路径检索
       </button>
       <button
         type="button"
@@ -78,7 +78,7 @@ const mapError = ref("");
         <div class="map-heading">
           <div>
             <p class="eyebrow">NETWORK PLATE / LIVE INDEX</p>
-            <h2 id="map-heading">已知空间跃迁星图</h2>
+            <h2 id="map-heading">后室层级地图</h2>
           </div>
           <p>
             {{ Object.keys(explorer.nodes.value).length.toLocaleString() }} NODES /
@@ -182,7 +182,7 @@ const mapError = ref("");
 
     <footer class="footer-strip">
       <span>DATA: WIKIDOT ARCHIVE / LOCAL SNAPSHOT</span
-      ><span>ALL ROUTES ARE UNVERIFIED FIELD INTELLIGENCE</span
+      ><span>BACKROOMS 社区同人作品 · 切行路径来自社区档案，不保证 100% 准确</span
       ><span>BUILD {{ explorer.graph.value?.corpus_fingerprint?.slice(0, 8) || "NO-DATA" }}</span>
     </footer>
   </main>

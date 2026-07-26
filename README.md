@@ -1,6 +1,6 @@
 # Backrooms Map
 
-A Vue 3 + Vite static application and TypeScript data pipeline for exploring routes through the Backrooms graph.
+A Vue 3 + Vite static application and TypeScript data pipeline for exploring paths through a community-built Backrooms graph. This is an unofficial Backrooms community fan work; paths are derived from archived community material and are not guaranteed to be 100% accurate.
 
 ## Setup
 

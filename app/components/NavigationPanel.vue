@@ -66,8 +66,8 @@ function choose(kind: "source" | "target", id: string) {
 <template>
   <section class="panel navigation-panel" aria-labelledby="navigation-heading">
     <header class="panel-header">
-      <p class="eyebrow">TRANSIT QUERY / 01</p>
-      <h2 id="navigation-heading">航路检索</h2>
+      <p class="eyebrow">PATH QUERY / 01</p>
+      <h2 id="navigation-heading">切行路径检索</h2>
       <p>在已确认的层级连接中，对比最短与风险最低的穿越方案。</p>
     </header>
 
