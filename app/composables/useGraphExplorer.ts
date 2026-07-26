@@ -136,9 +136,17 @@ export const useGraphExplorer = () => {
   async function load() {
     loading.value = true;
     error.value = "";
+    const graphUrl = `${import.meta.env.BASE_URL}data/graph.json`;
     try {
-      const response = await fetch("/data/graph.json");
+      const response = await fetch(graphUrl, {
+        headers: { Accept: "application/json" },
+      });
+      const contentType = response.headers?.get?.("content-type") ?? "";
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (contentType && !contentType.includes("application/json"))
+        throw new Error(
+          `服务器返回了 ${contentType || "未知内容类型"}，请确认访问的是 Vite 开发端口`,
+        );
       const payload = (await response.json()) as GraphData;
       if (!payload?.nodes || !Array.isArray(payload.edges)) throw new Error("图谱契约无效");
       // Graph builder guarantees one directed edge per source/target pair; route highlights rely on it.
@@ -152,7 +160,7 @@ export const useGraphExplorer = () => {
       graphIndex.value = createGraphIndex(payload);
       mapStatus.value = `档案就绪：${Object.keys(payload.nodes).length.toLocaleString()} 个层级，${payload.edges.length.toLocaleString()} 条连接。`;
     } catch (cause) {
-      error.value = `无法读取 /data/graph.json（${cause instanceof Error ? cause.message : "未知错误"}）。文本控制仍可用；请先运行数据构建。`;
+      error.value = `无法读取 ${graphUrl}（${cause instanceof Error ? cause.message : "未知错误"}）。请确认已运行 yarn data:sync，并使用 yarn dev 输出的 Vite 地址。`;
       mapStatus.value = "图谱载入失败。";
     } finally {
       loading.value = false;

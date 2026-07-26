@@ -19,7 +19,7 @@ yarn build
 yarn preview
 ```
 
-`yarn build` verifies graph parity, syncs the graph into Vite's public assets, type-checks the application, and then creates the static production bundle.
+`yarn dev` first validates and syncs `data/output/graph.json` into Vite's public assets, then starts the development server. `yarn build` verifies graph parity, syncs the graph, type-checks the application, and creates the static production bundle. Always open the exact URL printed by Vite; another SPA dev server may return its `index.html` for `/data/graph.json`.
 
 ## Data and route commands
 

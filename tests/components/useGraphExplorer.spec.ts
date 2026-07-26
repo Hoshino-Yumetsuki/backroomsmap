@@ -55,11 +55,24 @@ describe("useGraphExplorer", () => {
     expect(explorer.routeEdgeKeys.value).toEqual(new Set(["a→b"]));
   });
 
-  it("reports fetch errors and rejects ambiguous parallel directed edges", async () => {
+  it("reports fetch errors, HTML fallbacks, and rejects ambiguous parallel directed edges", async () => {
     const explorer = useGraphExplorer();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
     await explorer.load();
     expect(explorer.error.value).toContain("HTTP 404");
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        headers: new Headers({ "content-type": "text/html" }),
+        json: async () => {
+          throw new Error("should not parse HTML as JSON");
+        },
+      }),
+    );
+    await explorer.load();
+    expect(explorer.error.value).toContain("Vite 开发端口");
 
     vi.stubGlobal(
       "fetch",
