@@ -3,7 +3,6 @@ import { createGraphIndex } from '../../src/domain/graph-index'
 import { searchNodes } from '../../src/domain/node-search'
 import { planRoutes } from '../../src/domain/path-planner'
 import type {
-  EdgeData,
   GraphData,
   Route,
   RouteConstraints,

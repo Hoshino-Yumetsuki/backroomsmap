@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Graph from 'graphology'
+import { MultiDirectedGraph } from 'graphology'
 import Sigma from 'sigma'
 import type { EdgeData, GraphData } from '~/types/domain'
 
@@ -16,7 +16,7 @@ const emit = defineEmits<{ node: [id: string]; edge: [index: number]; error: [me
 
 const container = ref<HTMLElement>()
 let renderer: Sigma | undefined
-let graph: Graph | undefined
+let graph: MultiDirectedGraph | undefined
 const edgeIndexByKey = new Map<string, number>()
 
 const hashCoordinate = (id: string, salt: number) => {
@@ -35,7 +35,7 @@ const riskColor = (difficulty: string | null) => {
 onMounted(() => {
   if (!container.value) return
   try {
-    graph = new Graph({ type: 'directed', multi: true, allowSelfLoops: true })
+    graph = new MultiDirectedGraph({ allowSelfLoops: true })
     Object.entries(props.data.nodes).forEach(([id, node]) => {
       graph!.addNode(id, {
         x: Number.isFinite(node.position?.x) ? node.position!.x : hashCoordinate(id, 2166136261),
