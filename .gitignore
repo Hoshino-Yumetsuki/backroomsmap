@@ -3,17 +3,15 @@ failed_urls.txt
 .omc
 .claude
 
-# Nuxt / Node
-.nuxt
-.output
+# Vite / Node
 node_modules
 .yarn/install-state.gz
 coverage
+dist
 .env
 .env.*
 !.env.example
 
 # Local browser artifacts
 .playwright-mcp
-dist
 backrooms-star-chart-*.png

@@ -1,11 +1,30 @@
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "~/app.vue";
 
-describe("Nuxt app shell", () => {
-  it("renders routed pages", async () => {
-    const shell = await readFile(resolve("app/app.vue"), "utf8");
+vi.mock("~/components/StarChart.client.vue", () => ({
+  default: { template: '<div class="star-chart-stub" />' },
+}));
 
-    expect(shell).toContain("<NuxtPage />");
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("Vue app shell", () => {
+  it("loads graph data and renders the explorer", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ schema_version: "1", nodes: {}, edges: [] }),
+      }),
+    );
+
+    const wrapper = mount(App);
+    await flushPromises();
+
+    expect(wrapper.get("h1").text()).toContain("BACKROOMS STAR CHART");
+    expect(wrapper.find(".star-chart-stub").exists()).toBe(true);
+    expect(wrapper.text()).toContain("LOCAL / READY");
   });
 });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { MultiDirectedGraph } from "graphology";
 import Sigma from "sigma";
 import type { EdgeData, GraphData } from "~/types/domain";

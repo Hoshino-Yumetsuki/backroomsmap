@@ -11,6 +11,6 @@ export default defineConfig({
   },
   test: {
     environment: "happy-dom",
-    exclude: [".claude/**", "node_modules/**", ".nuxt/**", ".output/**"],
+    exclude: [".claude/**", "node_modules/**", "dist/**"],
   },
 });

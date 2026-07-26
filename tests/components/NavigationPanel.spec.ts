@@ -1,8 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import type { GraphNode } from "~/types/domain";
 import NavigationPanel from "~/components/NavigationPanel.vue";
 
-const nodes = {
+const nodes: Record<string, GraphNode> = {
   "level-0": {
     title: "Level 0",
     url: "",

@@ -1,6 +1,6 @@
 # Backrooms Map
 
-A Nuxt 4 static application and TypeScript data pipeline for exploring routes through the Backrooms graph.
+A Vue 3 + Vite static application and TypeScript data pipeline for exploring routes through the Backrooms graph.
 
 ## Setup
 
@@ -11,7 +11,7 @@ corepack enable
 yarn install --immutable
 ```
 
-Start Nuxt locally or build the static application:
+Start Vite locally or build the static application:
 
 ```sh
 yarn dev
@@ -19,7 +19,7 @@ yarn build
 yarn preview
 ```
 
-`yarn build` rebuilds the graph, copies it into Nuxt's public assets, and then runs the Nuxt build.
+`yarn build` verifies graph parity, syncs the graph into Vite's public assets, type-checks the application, and then creates the static production bundle.
 
 ## Data and route commands
 
@@ -39,7 +39,7 @@ yarn parity
 - `path` uses the generated output graph. The default minimizes hops; `--safest` minimizes the weighted transition, survival-difficulty, and entity risk cost.
 - `parity` semantically compares the generated output graph with the checked-in `tests/baseline/graph.json` migration artifact. JSON ordering and precomputed node positions are not parity requirements.
 
-`data/raw/` is the durable crawl cache, `data/output/` is regenerated pipeline output, and `public/data/graph.json` is the checked-in static asset served by Nuxt. Do not hand-edit either generated graph; rebuild and sync them from the cached corpus. Baseline JSON files under `tests/baseline/` remain checked in for migration review and `yarn parity`.
+`data/raw/` is the durable crawl cache, `data/output/` is regenerated pipeline output, and `public/data/graph.json` is the checked-in static asset served by Vite. Do not hand-edit either generated graph; rebuild and sync them from the cached corpus. Baseline JSON files under `tests/baseline/` remain checked in for migration review and `yarn parity`.
 
 ## Routing behavior
 

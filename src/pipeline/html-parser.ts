@@ -1,5 +1,5 @@
 import { load, type CheerioAPI } from "cheerio";
-import type { AnyNode } from "domhandler";
+import type { AnyNode, Element } from "domhandler";
 import type { ConnectionDetail, LevelParsedData, RawPageData } from "../domain/models";
 import { normalizeLevelId } from "../domain/normalize";
 import {
@@ -283,7 +283,12 @@ export class WikidotHtmlParser {
     while (node) {
       if (
         end &&
-        (node === end || (node.type === "tag" && $(node).find("*").toArray().includes(end)))
+        (node === end ||
+          (node.type === "tag" &&
+            $(node)
+              .find("*")
+              .toArray()
+              .includes(end as Element)))
       )
         break;
       if (node.type === "tag") {
@@ -410,7 +415,9 @@ export class WikidotHtmlParser {
               .addBack()
               .contents()
               .toArray()
-              .filter((node) => node.type === "text" && !isIgnored($, node.parent))
+              .filter(
+                (node) => node.type === "text" && (!node.parent || !isIgnored($, node.parent)),
+              )
               .map((node) => (node.type === "text" ? node.data : ""))
               .join(" "),
           );

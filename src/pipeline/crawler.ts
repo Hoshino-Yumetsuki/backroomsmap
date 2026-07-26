@@ -103,8 +103,9 @@ export class WikidotCrawler {
       const html = await this.fetchText(hub);
       if (!html) continue;
       const $ = load(html);
-      const content = $(config.contentSelector).length ? $(config.contentSelector) : $.root();
-      content.find("a[href]").each((_index, node) => {
+      const content = $(config.contentSelector);
+      const anchors = content.length ? content.find("a[href]") : $("a[href]");
+      anchors.each((_index, node) => {
         const href = $(node).attr("href") ?? "";
         if (href.startsWith("#") || href.startsWith("javascript:")) return;
         let slug = href.startsWith("/")
