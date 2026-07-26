@@ -69,6 +69,18 @@ describe("WikidotHtmlParser", () => {
     );
     expect(parsed.entrances.map((item) => item.target)).toEqual(["level-b"]);
   });
+  it("excludes Wikidot CDATA scripts from connection methods", () => {
+    const parsed = new WikidotHtmlParser().parse(
+      raw(
+        "level-a",
+        `<h2>出口</h2><p>沿走廊离开会通往 <a href="/level-48">Level 48</a>。</p><script type="text/javascript">//<![CDATA[ OZONE.dom.onDomReady(function(){}); //]]></script>`,
+      ),
+    );
+    expect(parsed.exits).toMatchObject([
+      { target: "level-48", method: "沿走廊离开会通往 Level 48。" },
+    ]);
+    expect(parsed.exits_text).toBe("沿走廊离开会通往 Level 48。");
+  });
   it("matches malformed survival component handling", () => {
     const parsed = new WikidotHtmlParser().parse(
       raw(

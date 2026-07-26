@@ -110,6 +110,7 @@ function isStop(text: string): boolean {
 export class WikidotHtmlParser {
   parse(raw: RawPageData): LevelParsedData {
     const $ = load(raw.raw_html);
+    $("script").remove();
     const survivalDifficulty = this.extractSurvivalDifficulty($);
     const entityCount = this.extractEntityCount($);
     $("*")
