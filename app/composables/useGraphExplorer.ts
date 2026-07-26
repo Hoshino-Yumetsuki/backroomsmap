@@ -1,4 +1,5 @@
 import { computed, onMounted, reactive, ref, shallowRef } from "vue";
+import { computeGraphStats } from "../../src/domain/graph-builder";
 import { createGraphIndex } from "../../src/domain/graph-index";
 import { searchNodes } from "../../src/domain/node-search";
 import { planRoutes } from "../../src/domain/path-planner";
@@ -156,9 +157,22 @@ export const useGraphExplorer = () => {
         if (directedPairs.has(key)) throw new Error(`图谱包含重复有向连接：${key}`);
         directedPairs.add(key);
       }
-      graph.value = payload;
-      graphIndex.value = createGraphIndex(payload);
-      mapStatus.value = `档案就绪：${Object.keys(payload.nodes).length.toLocaleString()} 个层级，${payload.edges.length.toLocaleString()} 条连接。`;
+      const visibleNodes = Object.fromEntries(
+        Object.entries(payload.nodes).filter(([, node]) => node.type !== "external"),
+      );
+      const visibleNodeIds = new Set(Object.keys(visibleNodes));
+      const visibleEdges = payload.edges.filter(
+        (edge) => visibleNodeIds.has(edge.source) && visibleNodeIds.has(edge.target),
+      );
+      const visibleGraph: GraphData = {
+        ...payload,
+        nodes: visibleNodes,
+        edges: visibleEdges,
+        stats: computeGraphStats([...visibleNodeIds], visibleEdges),
+      };
+      graph.value = visibleGraph;
+      graphIndex.value = createGraphIndex(visibleGraph);
+      mapStatus.value = `档案就绪：${visibleNodeIds.size.toLocaleString()} 个层级，${visibleEdges.length.toLocaleString()} 条连接。`;
     } catch (cause) {
       error.value = `无法读取 ${graphUrl}（${cause instanceof Error ? cause.message : "未知错误"}）。请确认已运行 yarn data:sync，并使用 yarn dev 输出的 Vite 地址。`;
       mapStatus.value = "图谱载入失败。";

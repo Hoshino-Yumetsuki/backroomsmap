@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": false,
+  "semi": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "endOfLine": "lf",
+  "trailingComma": "all",
+  "sortPackageJson": false,
+  "ignorePatterns": ["data/raw", "data/output", "public/data", "tests/baseline", "dist", ".claude"]
+}

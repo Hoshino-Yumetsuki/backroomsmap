@@ -7,8 +7,9 @@
     "dev": "yarn data:sync && vite",
     "build": "yarn parity && yarn data:sync && yarn typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "lint": "oxlint .",
+    "typecheck": "oxlint --type-aware --type-check --vue-plugin .",
+    "lint": "oxlint --vue-plugin .",
+    "lint-fix": "oxlint --vue-plugin --fix . && oxfmt .",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test": "vitest run",
@@ -25,28 +26,27 @@
     "parity": "tsx src/pipeline/cli.ts parity"
   },
   "dependencies": {
-    "@fontsource-variable/azeret-mono": "^5.2.6",
-    "cheerio": "1.1.2",
+    "@fontsource-variable/azeret-mono": "^5.3.0",
+    "cheerio": "^1.2.0",
     "graphology": "^0.26.0",
     "graphology-types": "^0.24.8",
-    "sigma": "^3.0.2",
+    "sigma": "^3.0.3",
     "vue": "^3.5.40",
-    "zod": "4.3.6"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/compiler-dom": "^3.5.40",
-    "@vue/test-utils": "^2.4.6",
-    "happy-dom": "^18.0.1",
+    "@vue/test-utils": "^2.4.11",
+    "happy-dom": "^20.11.1",
     "oxfmt": "^0.60.0",
     "oxlint": "^1.75.0",
     "oxlint-tsgolint": "^7.0.2001",
-    "tsx": "4.21.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.1.12",
-    "vitest": "^4.1.10",
-    "vue-tsc": "^3.3.8"
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.1.5",
+    "vitest": "^4.1.10"
   },
   "engines": {
     "node": ">=24.0.0"

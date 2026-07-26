@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useGraphExplorer } from "~/composables/useGraphExplorer";
 
 const payload = {
+  schema_version: "test-schema",
+  corpus_fingerprint: "test-fingerprint",
   nodes: {
     a: {
       title: "A",
@@ -17,6 +19,13 @@ const payload = {
       survival_difficulty: "class-1",
       entity_count: "few",
     },
+    external: {
+      title: "(未爬取) external",
+      url: "",
+      type: "external" as const,
+      survival_difficulty: null,
+      entity_count: "unknown",
+    },
   },
   edges: [
     {
@@ -29,14 +38,34 @@ const payload = {
       exit_methods: ["walk"],
       entrance_methods: [],
     },
+    {
+      source: "b",
+      target: "external",
+      edge_type: "exit_only" as const,
+      evidence_exit: true,
+      evidence_entrance: false,
+      evidence_text_only: true,
+      exit_methods: ["unknown"],
+      entrance_methods: [],
+    },
+    {
+      source: "external",
+      target: "a",
+      edge_type: "entrance_only" as const,
+      evidence_exit: false,
+      evidence_entrance: true,
+      evidence_text_only: true,
+      exit_methods: [],
+      entrance_methods: ["unknown"],
+    },
   ],
   stats: {
-    node_count: 2,
-    edge_count: 1,
-    strongly_connected_components: 2,
+    node_count: 3,
+    edge_count: 3,
+    strongly_connected_components: 3,
     bidirectional_edges_count: 0,
     bidirectional_edges_ratio: 0,
-    one_way_edges_count: 1,
+    one_way_edges_count: 3,
   },
 };
 
@@ -47,6 +76,19 @@ describe("useGraphExplorer", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => payload }));
     const explorer = useGraphExplorer();
     await explorer.load();
+    expect(explorer.nodes.value.external).toBeUndefined();
+    expect(explorer.edges.value).toHaveLength(1);
+    expect(explorer.search("未爬取")).toEqual([]);
+    expect(explorer.graph.value?.schema_version).toBe("test-schema");
+    expect(explorer.graph.value?.corpus_fingerprint).toBe("test-fingerprint");
+    expect(explorer.graph.value?.stats).toEqual({
+      node_count: 2,
+      edge_count: 1,
+      strongly_connected_components: 2,
+      bidirectional_edges_count: 0,
+      bidirectional_edges_ratio: 0,
+      one_way_edges_count: 1,
+    });
     explorer.setEndpoint("source", "a");
     explorer.setEndpoint("target", "b");
     explorer.plan();

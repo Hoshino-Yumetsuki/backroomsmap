@@ -9,9 +9,8 @@
     "noEmit": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "baseUrl": ".",
     "paths": {
-      "~/*": ["app/*"]
+      "~/*": ["./app/*"]
     }
   },
   "include": [
