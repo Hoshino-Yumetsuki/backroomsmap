@@ -7,6 +7,7 @@ import { searchNodes } from "../../src/domain/node-search";
 import { planRoutes } from "../../src/domain/path-planner";
 import { calculateEdgeCost, edgeConfidence } from "../../src/domain/risk";
 import { extractRelevantMethod, getEdgeDescriptions } from "../../src/domain/route-description";
+import { graphDataSchema, levelParsedDataSchema, routeRequestSchema } from "../../src/domain/schemas";
 
 const noConstraints: RouteConstraints = {
   avoid_nodes: [], avoid_deadzone: false, avoid_high_risk: false, avoid_unknown: false,
@@ -44,6 +45,36 @@ function graph(nodes: Record<string, GraphNode>, edges: EdgeData[]): GraphData {
 function routes(data: GraphData, source: string, target: string, mode: "fewest_hops" | "safest" = "fewest_hops", constraints = noConstraints, max_routes = 3) {
   return planRoutes(createGraphIndex(data), { source, target, mode, constraints, max_routes });
 }
+
+describe("schemas", () => {
+  it("applies parsed-level and route defaults", () => {
+    expect(levelParsedDataSchema.parse({ id: "a", url: "/a", title: "A" })).toMatchObject({
+      survival_difficulty: null,
+      entity_count: "unknown",
+      entrances_text: "",
+      exits_text: "",
+      entrances: [],
+      exits: [],
+    });
+    expect(routeRequestSchema.parse({ source: "a", target: "b", mode: "safest" })).toEqual({
+      source: "a",
+      target: "b",
+      mode: "safest",
+      constraints: noConstraints,
+      max_routes: 3,
+    });
+  });
+
+  it("rejects malformed graph and route inputs", () => {
+    const valid = graph({ a: node() }, []);
+    expect(graphDataSchema.safeParse({ ...valid, edges: [{ source: "a", target: "b", edge_type: "sideways" }] }).success).toBe(false);
+    expect(graphDataSchema.safeParse({ ...valid, nodes: { a: { ...node(), position: { x: "bad", y: 0 } } } }).success).toBe(false);
+    expect(routeRequestSchema.safeParse({ source: "", target: "b", mode: "safest" }).success).toBe(false);
+    expect(routeRequestSchema.safeParse({ source: "a", target: "b", mode: "fastest" }).success).toBe(false);
+    expect(routeRequestSchema.safeParse({ source: "a", target: "b", mode: "safest", max_routes: 6 }).success).toBe(false);
+    expect(routeRequestSchema.safeParse({ source: "a", target: "b", mode: "safest", constraints: { avoid_unknown: "yes" } }).success).toBe(false);
+  });
+});
 
 describe("normalizer", () => {
   it("ports canonical aliases, URL and rejection behavior", () => {
