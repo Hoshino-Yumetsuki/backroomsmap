@@ -32,9 +32,7 @@ export const EDGE_TYPE_COST: Readonly<Record<string, number>> = {
 
 export function calculateEdgeCost(edge: EdgeData, target: GraphNode): CostBreakdown {
   const travel_cost = EDGE_TYPE_COST[edge.edge_type] ?? 2;
-  const survival_cost = target.survival_difficulty
-    ? (SD_COST[target.survival_difficulty] ?? 2)
-    : 2;
+  const survival_cost = target.survival_difficulty ? (SD_COST[target.survival_difficulty] ?? 2) : 2;
   const entity_cost = ENTITY_COST[target.entity_count] ?? 1;
   return {
     travel_cost,

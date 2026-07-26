@@ -1,2 +1,5 @@
 data/raw/
+data/output/
+public/data/
+tests/baseline/*.json
 yarn.lock

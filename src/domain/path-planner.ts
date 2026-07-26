@@ -1,4 +1,14 @@
-import type { EdgeData, GraphNode, Route, RouteConstraints, RouteMode, RouteRequest, RouteResult, RouteStep, SurvivalDifficulty } from "./models";
+import type {
+  EdgeData,
+  GraphNode,
+  Route,
+  RouteConstraints,
+  RouteMode,
+  RouteRequest,
+  RouteResult,
+  RouteStep,
+  SurvivalDifficulty,
+} from "./models";
 import type { GraphIndex } from "./graph-index";
 import { edgeKey } from "./graph-index";
 import { calculateEdgeCost, edgeConfidence } from "./risk";
@@ -17,16 +27,30 @@ export function planRoutes(index: GraphIndex, request: RouteRequest): RouteResul
   if (!index.graph.nodes[request.source] || !index.graph.nodes[request.target]) {
     return { status: "invalid_request", reason: "unknown_endpoint" };
   }
-  const violation = endpointViolation(index, request.source, request.constraints)
-    ?? endpointViolation(index, request.target, request.constraints);
+  const violation =
+    endpointViolation(index, request.source, request.constraints) ??
+    endpointViolation(index, request.target, request.constraints);
   if (violation) return { status: "invalid_request", reason: violation };
 
   const maxRoutes = Math.min(MAX_ROUTES, Math.max(1, request.max_routes ?? 3));
-  if (request.source === request.target) return { status: "ok", routes: [createRoute(index, [request.source])] };
+  if (request.source === request.target)
+    return { status: "ok", routes: [createRoute(index, [request.source])] };
 
-  const primary = shortestPath(index, request.source, request.target, request.mode, request.constraints);
+  const primary = shortestPath(
+    index,
+    request.source,
+    request.target,
+    request.mode,
+    request.constraints,
+  );
   if (!primary) {
-    const unfiltered = shortestPath(index, request.source, request.target, request.mode, emptyConstraints());
+    const unfiltered = shortestPath(
+      index,
+      request.source,
+      request.target,
+      request.mode,
+      emptyConstraints(),
+    );
     return {
       status: "unreachable",
       reason: unfiltered ? "filtered_disconnection" : "graph_disconnected",
@@ -35,8 +59,9 @@ export function planRoutes(index: GraphIndex, request: RouteRequest): RouteResul
 
   return {
     status: "ok",
-    routes: yenPaths(index, primary, request.mode, request.constraints, maxRoutes)
-      .map((path) => createRoute(index, path.nodes)),
+    routes: yenPaths(index, primary, request.mode, request.constraints, maxRoutes).map((path) =>
+      createRoute(index, path.nodes),
+    ),
   };
 }
 
@@ -85,7 +110,8 @@ function yenPaths(
       if (!spur) continue;
       const nodes = [...root.slice(0, -1), ...spur.nodes];
       const key = pathKey(nodes);
-      if (acceptedKeys.has(key) || candidateKeys.has(key) || new Set(nodes).size !== nodes.length) continue;
+      if (acceptedKeys.has(key) || candidateKeys.has(key) || new Set(nodes).size !== nodes.length)
+        continue;
       const path = { nodes, objective: pathObjective(index, nodes, mode) };
       if (nodes.length - 1 > maxHops || path.objective > maxObjective) continue;
       if (candidates.size >= MAX_CANDIDATES) continue;
@@ -123,19 +149,32 @@ function shortestPath(
     const node = current.nodes.at(-1)!;
     const currentKey = pathKey(current.nodes);
     const known = best.get(node);
-    if (known && (current.objective > known.objective || (current.objective === known.objective && currentKey > known.key))) continue;
+    if (
+      known &&
+      (current.objective > known.objective ||
+        (current.objective === known.objective && currentKey > known.key))
+    )
+      continue;
     if (node === target) return current;
 
     for (const edge of index.outgoing.get(node) ?? []) {
-      if (removedEdges.has(edgeKey(edge.source, edge.target)) || removedNodes.has(edge.target)) continue;
+      if (removedEdges.has(edgeKey(edge.source, edge.target)) || removedNodes.has(edge.target))
+        continue;
       if (current.nodes.includes(edge.target) || !edgeAllowed(index, edge, constraints)) continue;
-      const objective = current.objective + (mode === "fewest_hops"
-        ? 1
-        : calculateEdgeCost(edge, index.graph.nodes[edge.target]!).total_cost);
+      const objective =
+        current.objective +
+        (mode === "fewest_hops"
+          ? 1
+          : calculateEdgeCost(edge, index.graph.nodes[edge.target]!).total_cost);
       const nodes = [...current.nodes, edge.target];
       const key = pathKey(nodes);
       const previous = best.get(edge.target);
-      if (previous && (objective > previous.objective || (objective === previous.objective && key >= previous.key))) continue;
+      if (
+        previous &&
+        (objective > previous.objective ||
+          (objective === previous.objective && key >= previous.key))
+      )
+        continue;
       best.set(edge.target, { objective, key });
       heap.push({ nodes, objective });
     }
@@ -152,17 +191,27 @@ function edgeAllowed(index: GraphIndex, edge: EdgeData, constraints: RouteConstr
 function nodeAllowed(node: GraphNode, id: string, constraints: RouteConstraints): boolean {
   if (constraints.avoid_nodes.includes(id)) return false;
   if (constraints.avoid_deadzone && node.survival_difficulty === "deadzone") return false;
-  if (constraints.avoid_high_risk && (node.survival_difficulty === "class-4" || node.survival_difficulty === "class-5")) return false;
-  if (constraints.avoid_unknown && (
-    node.type === "external"
-    || node.survival_difficulty === null
-    || node.survival_difficulty === "unknown"
-    || node.survival_difficulty === "pending"
-  )) return false;
+  if (
+    constraints.avoid_high_risk &&
+    (node.survival_difficulty === "class-4" || node.survival_difficulty === "class-5")
+  )
+    return false;
+  if (
+    constraints.avoid_unknown &&
+    (node.type === "external" ||
+      node.survival_difficulty === null ||
+      node.survival_difficulty === "unknown" ||
+      node.survival_difficulty === "pending")
+  )
+    return false;
   return true;
 }
 
-function endpointViolation(index: GraphIndex, id: string, constraints: RouteConstraints): string | null {
+function endpointViolation(
+  index: GraphIndex,
+  id: string,
+  constraints: RouteConstraints,
+): string | null {
   return nodeAllowed(index.graph.nodes[id]!, id, constraints) ? null : `endpoint_filtered:${id}`;
 }
 
@@ -186,7 +235,9 @@ function createRoute(index: GraphIndex, nodes: string[]): Route {
     steps,
     hop_count: steps.length,
     total_cost: steps.reduce((total, step) => total + step.cost.total_cost, 0),
-    worst_survival_difficulty: worstDifficulty(nodes.slice(1).map((id) => index.graph.nodes[id]!.survival_difficulty)),
+    worst_survival_difficulty: worstDifficulty(
+      nodes.slice(1).map((id) => index.graph.nodes[id]!.survival_difficulty),
+    ),
     low_confidence_steps: steps.filter((step) => step.confidence === "low").length,
     one_way_steps: steps.filter((step) => step.edge.edge_type !== "bidirectional").length,
   };
@@ -194,8 +245,16 @@ function createRoute(index: GraphIndex, nodes: string[]): Route {
 
 function worstDifficulty(values: Array<SurvivalDifficulty | null>): SurvivalDifficulty | null {
   const rank: Record<string, number> = {
-    habitable: 0, "class-0": 0, "class-1": 1, "class-2": 2, unknown: 2, pending: 2,
-    "class-3": 3, "class-4": 4, "class-5": 5, deadzone: 6,
+    habitable: 0,
+    "class-0": 0,
+    "class-1": 1,
+    "class-2": 2,
+    unknown: 2,
+    pending: 2,
+    "class-3": 3,
+    "class-4": 4,
+    "class-5": 5,
+    deadzone: 6,
   };
   let worst: SurvivalDifficulty | null = null;
   let worstRank = -1;
@@ -239,13 +298,17 @@ function pathKey(nodes: string[]): string {
 }
 
 function comparePaths(left: Path, right: Path): number {
-  return left.objective - right.objective || pathKey(left.nodes).localeCompare(pathKey(right.nodes));
+  return (
+    left.objective - right.objective || pathKey(left.nodes).localeCompare(pathKey(right.nodes))
+  );
 }
 
 class MinHeap<T> {
   private readonly values: T[] = [];
   constructor(private readonly compare: (left: T, right: T) => number) {}
-  get size(): number { return this.values.length; }
+  get size(): number {
+    return this.values.length;
+  }
   push(value: T): void {
     this.values.push(value);
     let index = this.values.length - 1;
@@ -266,7 +329,10 @@ class MinHeap<T> {
       const left = index * 2 + 1;
       if (left >= this.values.length) break;
       const right = left + 1;
-      const child = right < this.values.length && this.compare(this.values[right]!, this.values[left]!) < 0 ? right : left;
+      const child =
+        right < this.values.length && this.compare(this.values[right]!, this.values[left]!) < 0
+          ? right
+          : left;
       if (this.compare(last, this.values[child]!) <= 0) break;
       this.values[index] = this.values[child]!;
       index = child;

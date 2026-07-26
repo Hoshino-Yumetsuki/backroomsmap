@@ -27,8 +27,9 @@ export function createGraphIndex(graph: GraphData): GraphIndex {
     edgeLookup.set(edgeKey(edge.source, edge.target), edge);
   }
   for (const edges of [...outgoing.values(), ...incoming.values()]) {
-    edges.sort((left, right) =>
-      left.source.localeCompare(right.source) || left.target.localeCompare(right.target),
+    edges.sort(
+      (left, right) =>
+        left.source.localeCompare(right.source) || left.target.localeCompare(right.target),
     );
   }
 

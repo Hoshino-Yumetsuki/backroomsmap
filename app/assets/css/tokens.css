@@ -14,6 +14,6 @@
   --caution: #fab219;
   --danger: #d03b3b;
   --unknown: #788689;
-  --font-mono: 'Azeret Mono Variable', 'Noto Sans Mono CJK SC', 'Microsoft YaHei', monospace;
+  --font-mono: "Azeret Mono Variable", "Noto Sans Mono CJK SC", "Microsoft YaHei", monospace;
   --hairline: 1px solid var(--line);
 }

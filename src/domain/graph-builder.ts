@@ -1,10 +1,4 @@
-import type {
-  EdgeData,
-  GraphData,
-  GraphNode,
-  GraphStats,
-  LevelParsedData,
-} from "./models";
+import type { EdgeData, GraphData, GraphNode, GraphStats, LevelParsedData } from "./models";
 
 function nodeType(id: string): GraphNode["type"] {
   if (id.startsWith("level-")) return "standard";
@@ -93,7 +87,11 @@ export function buildGraph(
     edges.push({
       source,
       target,
-      edge_type: confirmed.has(reverse) ? "bidirectional" : item.exit_link ? "exit_only" : "entrance_only",
+      edge_type: confirmed.has(reverse)
+        ? "bidirectional"
+        : item.exit_link
+          ? "exit_only"
+          : "entrance_only",
       evidence_exit: item.exit_link,
       evidence_entrance: item.entrance_link,
       evidence_text_only: item.text_only,
