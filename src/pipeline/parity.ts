@@ -41,7 +41,11 @@ function validateAllowlist(entries: readonly ParityAllowlistEntry[]): string[] {
     seen.add(key);
     if (!/^level-[a-z0-9-]+$/u.test(entry.source_page))
       errors.push(`Invalid source_page: ${entry.source_page}`);
-    if (entry.kind === "edge" && entry.source_page !== entry.source && entry.source_page !== entry.target)
+    if (
+      entry.kind === "edge" &&
+      entry.source_page !== entry.source &&
+      entry.source_page !== entry.target
+    )
       errors.push(`source_page is not an edge endpoint: ${key}`);
     if (entry.classification !== "python_unicode_boundary_false_positive")
       errors.push(`Invalid classification: ${key}`);
@@ -99,7 +103,8 @@ export function compareGraphs(
       ...expectedIndex.duplicates,
       ...actualIndex.duplicates,
       ...[...expectedEdges.keys()].filter(
-        (key) => actualEdges.has(key) && stable(expectedEdges.get(key)) !== stable(actualEdges.get(key)),
+        (key) =>
+          actualEdges.has(key) && stable(expectedEdges.get(key)) !== stable(actualEdges.get(key)),
       ),
     ]),
   ].sort();

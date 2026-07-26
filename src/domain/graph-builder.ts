@@ -6,10 +6,7 @@ function nodeType(id: string): GraphNode["type"] {
   return "other";
 }
 
-export function computeGraphStats(
-  nodeIds: string[],
-  edges: readonly EdgeData[],
-): GraphStats {
+export function computeGraphStats(nodeIds: string[], edges: readonly EdgeData[]): GraphStats {
   const bidirectionalCount = edges.filter((edge) => edge.edge_type === "bidirectional").length;
   return {
     node_count: nodeIds.length,
