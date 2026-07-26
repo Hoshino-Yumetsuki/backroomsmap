@@ -113,6 +113,25 @@ describe("schemas", () => {
     });
   });
 
+  it("rejects unexpected graph keys", () => {
+    const valid = graph({ a: node() }, [edge("a", "a")]);
+    expect(graphDataSchema.safeParse({ ...valid, unexpected: true }).success).toBe(false);
+    expect(
+      graphDataSchema.safeParse({ ...valid, nodes: { a: { ...node(), unexpected: true } } })
+        .success,
+    ).toBe(false);
+    expect(
+      graphDataSchema.safeParse({ ...valid, edges: [{ ...edge("a", "a"), unexpected: true }] })
+        .success,
+    ).toBe(false);
+    expect(
+      graphDataSchema.safeParse({
+        ...valid,
+        stats: { ...valid.stats, unexpected: true },
+      }).success,
+    ).toBe(false);
+  });
+
   it("rejects malformed graph and route inputs", () => {
     const valid = graph({ a: node() }, []);
     expect(
