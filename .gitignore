@@ -1,6 +1,7 @@
 output
 failed_urls.txt
 .omc
+.claude
 .venv
 __pycache__
 

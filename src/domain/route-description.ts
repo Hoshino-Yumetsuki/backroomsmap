@@ -6,7 +6,7 @@ export interface EdgeDescription {
   text: string;
 }
 
-const LEVEL_NAME_ONLY = /^(?:level\s*[-\s]?\s*[a-z0-9.\-]+|层级\s*[a-z0-9.\-]+|Level\s+[A-Za-z0-9.\-]+)$/i;
+const LEVEL_NAME_ONLY = /^(?:level\s*[-\s]?\s*[a-z0-9.-]+|层级\s*[a-z0-9.-]+|Level\s+[A-Za-z0-9.-]+)$/i;
 const DESTINATION_BEFORE = /(?:到达|抵达|来到|进入|切入|前往|通往|通向|送到|带到|掉入|坠入|去往|回到|可到)\s*$/;
 
 export function extractRelevantMethod(
