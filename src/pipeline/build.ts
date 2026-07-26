@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { buildGraph } from "../domain/graph-builder";
 import { graphDataSchema, levelParsedDataSchema } from "../domain/schemas";
 import type { GraphData, LevelParsedData } from "../domain/models";
 import { config } from "./config";
-import { corpusFingerprint, buildGraph } from "./graph-builder";
+import { corpusFingerprint } from "./graph-builder";
 import { WikidotHtmlParser } from "./html-parser";
 import { copyJsonAtomic, readRawPage, writeJsonAtomic } from "./io";
 
@@ -56,7 +57,7 @@ export async function buildData(crawledOnly = false): Promise<BuildReport> {
     }
   const fingerprint = corpusFingerprint(parsed);
   const graph = graphDataSchema.parse(
-    precomputeLayout(buildGraph(parsed, crawledOnly), fingerprint),
+    precomputeLayout(buildGraph(parsed, { crawled_only: crawledOnly }), fingerprint),
   );
   await writeJsonAtomic(path.join(config.outputDir, "graph.json"), graph);
   const report: BuildReport = {

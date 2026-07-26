@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { WikidotHtmlParser } from "./html-parser";
-import { normalizeLevelId } from "./normalizer";
+import { normalizeLevelId } from "../domain/normalize";
 
 const raw = (id: string, html: string) => ({
   id,
@@ -16,8 +16,8 @@ describe("normalizeLevelId", () => {
     ["level-0.1", "level-0-1"],
     ["trimmed:old:level-4-2", "level-4-2"],
     ["the-lobby", "level-0"],
-    ["entity-1", undefined],
-    ["theme%20dark", undefined],
+    ["entity-1", null],
+    ["theme%20dark", null],
   ])("normalizes %s", (input, expected) => expect(normalizeLevelId(input)).toBe(expected));
 });
 
@@ -43,5 +43,39 @@ describe("WikidotHtmlParser", () => {
     );
     expect(parsed.entrances).toMatchObject([{ target: "level-7", is_text_only: true }]);
     expect(parsed.exits).toMatchObject([{ target: "level-9", is_text_only: true }]);
+  });
+  it("matches Python word boundaries around inline markup", () => {
+    const parsed = new WikidotHtmlParser().parse(
+      raw("level-a", `<h2>出口</h2><p>离开后到达<strong>Level 10</strong>之前。</p>`),
+    );
+    expect(parsed.exits).toMatchObject([{ target: "level-10", is_text_only: true }]);
+  });
+  it("does not extract same-level combined subheadings", () => {
+    const parsed = new WikidotHtmlParser().parse(
+      raw(
+        "level-a",
+        `<h1>入口与出口</h1><h1>入口</h1><p>从 <a href="/level-b">Level B</a> 进入。</p><h1>出口</h1><p>通往 <a href="/level-c">Level C</a>。</p>`,
+      ),
+    );
+    expect(parsed.entrances).toEqual([]);
+    expect(parsed.exits).toEqual([]);
+  });
+  it("preserves content before a nested author collapsible", () => {
+    const parsed = new WikidotHtmlParser().parse(
+      raw(
+        "level-a",
+        `<h2>入口与出口</h2><h3>入口</h3><p>从 <a href="/level-b">Level B</a> 进入。</p><div class="collapsible-block"><div class="collapsible-block-folded">日志</div><div class="collapsible-block-content"><p>正文</p><div class="collapsible-block"><div class="collapsible-block-folded">作者信息</div></div></div></div><h3>出口</h3><p>通往 <a href="/level-c">Level C</a>。</p>`,
+      ),
+    );
+    expect(parsed.entrances.map((item) => item.target)).toEqual(["level-b"]);
+  });
+  it("matches malformed survival component handling", () => {
+    const parsed = new WikidotHtmlParser().parse(
+      raw(
+        "level-a",
+        `<div class="sd-container syntax error class-5"><div class="top-box class-5"></div></div>`,
+      ),
+    );
+    expect(parsed.survival_difficulty).toBeNull();
   });
 });

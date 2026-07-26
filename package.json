@@ -22,7 +22,8 @@
     "build:data": "yarn data:build",
     "run:pipeline": "yarn data:run",
     "sync:data": "yarn data:sync",
-    "path": "tsx src/pipeline/cli.ts path"
+    "path": "tsx src/pipeline/cli.ts path",
+    "parity": "tsx src/pipeline/cli.ts parity"
   },
   "dependencies": {
     "@fontsource-variable/azeret-mono": "^5.2.6",

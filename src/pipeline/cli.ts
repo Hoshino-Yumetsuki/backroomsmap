@@ -5,6 +5,7 @@ import { graphDataSchema } from "../domain/schemas";
 import { buildData, syncData } from "./build";
 import { config } from "./config";
 import { WikidotCrawler } from "./crawler";
+import { compareGraphFiles } from "./parity";
 import { resolveNode, shortestPath } from "./path";
 
 const args = process.argv.slice(2);
@@ -41,7 +42,14 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(await buildData(has("--crawled-only")), null, 2));
     await syncData();
   } else if (command === "sync") await syncData();
-  else if (command === "path") {
+  else if (command === "parity") {
+    const report = await compareGraphFiles(
+      path.join(config.root, "tests/baseline/graph.json"),
+      path.join(config.outputDir, "graph.json"),
+    );
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.equal) process.exitCode = 1;
+  } else if (command === "path") {
     const graph = graphDataSchema.parse(
       JSON.parse(await readFile(path.join(config.outputDir, "graph.json"), "utf8")),
     );
@@ -54,7 +62,7 @@ async function main(): Promise<void> {
       console.log("No path found");
     } else console.log(JSON.stringify(result, null, 2));
   } else {
-    console.error("Usage: cli.ts crawl|build|run|sync|path [options]");
+    console.error("Usage: cli.ts crawl|build|run|sync|path|parity [options]");
     process.exitCode = 1;
   }
 }

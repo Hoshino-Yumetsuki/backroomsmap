@@ -1,13 +1,13 @@
 import { load, type CheerioAPI } from "cheerio";
 import type { AnyNode } from "domhandler";
 import type { ConnectionDetail, LevelParsedData, RawPageData } from "../domain/models";
+import { normalizeLevelId } from "../domain/normalize";
 import {
   combinedHeaderPatterns,
   config,
   entranceHeaderPatterns,
   exitHeaderPatterns,
 } from "./config";
-import { normalizeLevelId } from "./normalizer";
 
 const headers = "h1,h2,h3,h4,h5,h6";
 const ignoredClasses = new Set([
@@ -43,7 +43,7 @@ const stopContent =
   /‡\s*(授权|引用|隐藏)|著作信息|请按如下方式引用|来自后室.*维基|creativecommons\.org|C\.L\.I\.P\.P\.\s*协议|^Footnotes?\s*$/i;
 const footerNav = /[«»].*\|.*[«»]|«.*Level.*»|«.*层级.*»/;
 const entityHeader = /^实体[:：]?$|^Entit/i;
-const transitions = [
+const linkTransitions = [
   "通往",
   "进入",
   "到达",
@@ -74,6 +74,9 @@ const transitions = [
   "noclip",
   "no-clip",
 ];
+const textTransitions = linkTransitions.filter(
+  (keyword) => !["出口", "入口", "通向", "传送"].includes(keyword),
+);
 const bareLevel = /^(?:level\s*[-\s]?\s*[a-z0-9.-]+|层级\s*[a-z0-9.-]+)$/i;
 
 function cleanText(text: string): string {
@@ -118,8 +121,11 @@ export class WikidotHtmlParser {
       .toArray()
       .forEach((node) => {
         const block = $(node);
-        const sample = `${block.find(".collapsible-block-folded,.collapsible-block-unfolded-link").text()} ${block.find(".collapsible-block-content").text().slice(0, 200)}`;
-        if (authorBlock.test(sample) || authorContent.test(sample)) block.remove();
+        const folded = block.find(".collapsible-block-folded").first().text().trim();
+        const unfolded = block.find(".collapsible-block-unfolded-link").first().text().trim();
+        const content = block.find(".collapsible-block-content").first().text().slice(0, 200);
+        if (authorBlock.test(folded) || authorBlock.test(unfolded) || authorContent.test(content))
+          block.remove();
       });
 
     const allHeaders = $(headers).toArray();
@@ -221,7 +227,9 @@ export class WikidotHtmlParser {
   }
 
   private extractSurvivalDifficulty($: CheerioAPI): string | null {
-    const classes = $("div.sd-container div.top-box").first().attr("class")?.split(/\s+/) ?? [];
+    const container = $("div.sd-container").first();
+    if ((container.attr("class") ?? "").includes("syntax error")) return null;
+    const classes = container.find("div.top-box").first().attr("class")?.split(/\s+/) ?? [];
     return (
       classes.find(
         (c) =>
@@ -271,7 +279,12 @@ export class WikidotHtmlParser {
     const result: AnyNode[] = [];
     let node = start.nextSibling;
     const startLevel = headerLevel(start);
-    while (node && node !== end) {
+    while (node) {
+      if (
+        end &&
+        (node === end || (node.type === "tag" && $(node).find("*").toArray().includes(end)))
+      )
+        break;
       if (node.type === "tag") {
         const text = $(node).text().trim();
         if (isStop(text)) break;
@@ -358,6 +371,7 @@ export class WikidotHtmlParser {
         let found = false;
         $(element)
           .find("a[href]")
+          .addBack("a[href]")
           .toArray()
           .forEach((anchor) => {
             const href = $(anchor).attr("href")?.trim() ?? "";
@@ -377,7 +391,7 @@ export class WikidotHtmlParser {
             const target = normalizeLevelId(slug);
             if (
               target &&
-              (transitions.some((keyword) => text.toLowerCase().includes(keyword)) ||
+              (linkTransitions.some((keyword) => text.toLowerCase().includes(keyword)) ||
                 /level|层级/i.test(text))
             ) {
               found = true;
@@ -386,16 +400,26 @@ export class WikidotHtmlParser {
           });
         if (
           !found &&
-          (transitions
-            .filter((k) => !["出口", "入口", "通向", "传送"].includes(k))
-            .some((keyword) => text.toLowerCase().includes(keyword)) ||
+          (textTransitions.some((keyword) => text.toLowerCase().includes(keyword)) ||
             /level|层级/i.test(text))
         ) {
+          const mentionText = cleanText(
+            $(element)
+              .find("*")
+              .addBack()
+              .contents()
+              .toArray()
+              .filter((node) => node.type === "text" && !isIgnored($, node.parent))
+              .map((node) => (node.type === "text" ? node.data : ""))
+              .join(" "),
+          );
           const mentions = [
-            ...text.matchAll(/\b(?:level\s+[a-z0-9.-]+|sub-layer\s+[a-z0-9.-]+)\b/gi),
+            ...mentionText.matchAll(
+              /(?<![\p{L}\p{N}_])(?:level\s+[a-z0-9.-]+|sub-layer\s+[a-z0-9.-]+)(?![\p{L}\p{N}_])/giu,
+            ),
           ].map((m) => m[0]);
           mentions.push(
-            ...[...text.matchAll(/(?:层级|副层级|第)\s*([a-z0-9.-]+)\s*(?:层)?/gi)].map(
+            ...[...mentionText.matchAll(/(?:层级|副层级|第)\s*([a-z0-9.-]+)\s*(?:层)?/gi)].map(
               (m) => `level-${m[1]}`,
             ),
           );
@@ -403,6 +427,26 @@ export class WikidotHtmlParser {
             const target = normalizeLevelId(mention);
             if (target) add(target, text, false);
           });
+        }
+      }
+    }
+    for (const target of methods.keys()) {
+      for (const node of nodes) {
+        const matchingLink = $(node)
+          .find("a[href]")
+          .addBack("a[href]")
+          .toArray()
+          .some((anchor) => {
+            const href = ($(anchor).attr("href") ?? "")
+              .trim()
+              .replace(/\/$/, "")
+              .replace(/\/(offset\/\d+|noredirect\/true)$/i, "");
+            const slug = href.split("/").at(-1)?.split(/[?#]/)[0] ?? "";
+            return normalizeLevelId(slug) === target;
+          });
+        if (matchingLink) {
+          linked.add(target);
+          break;
         }
       }
     }
